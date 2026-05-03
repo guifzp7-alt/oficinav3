@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#146c43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zamai Admin">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Painel | Oficina Manager</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="app-icon.svg">
+  <link rel="icon" href="app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow" id="userTypeLabel">Painel</p>
+      <h1 id="panelTitle">Oficina Manager</h1>
+    </div>
+    <img class="header-logo" id="headerLogo" alt="Logo da oficina">
+    <button class="ghost-button" id="logoutBtn" type="button">Sair</button>
+  </header>
+
+  <nav class="tabs" id="masterTabs" aria-label="Menu admin mestre">
+    <button class="tab-button active" data-tab="masterOverview" type="button">Resumo</button>
+    <button class="tab-button" data-tab="masterWorkshops" type="button">Oficinas</button>
+    <button class="tab-button" data-tab="masterUsers" type="button">Usuarios</button>
+  </nav>
+
+  <nav class="tabs" id="workshopTabs" aria-label="Menu da oficina">
+    <button class="tab-button active" data-tab="workshopDashboard" type="button">Dashboard</button>
+    <button class="tab-button" data-tab="clients" type="button">Clientes</button>
+    <button class="tab-button" data-tab="orders" type="button">Ordens</button>
+    <button class="tab-button" data-tab="settings" type="button">Configuracoes</button>
+  </nav>
+
+  <main>
+    <section class="plan-block hidden" id="planBlock">
+      <div>
+        <p class="eyebrow">Plano vencido</p>
+        <h2>Acesso bloqueado</h2>
+        <p>Seu plano venceu. Entre em contato com o suporte para continuar utilizando o sistema.</p>
+      </div>
+      <a class="primary-button" id="planSupportBtn" href="#" target="_blank" rel="noopener">Entrar em contato com o suporte</a>
+    </section>
+
+    <section class="tab-panel active" id="masterOverview">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">Admin mestre</p>
+          <h2>Dados gerais</h2>
+        </div>
+      </div>
+      <div class="stats-grid" id="masterStats"></div>
+    </section>
+
+    <section class="tab-panel" id="masterWorkshops">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">Admin mestre</p>
+          <h2>Oficinas</h2>
+        </div>
+      </div>
+
+      <form class="form-grid" id="workshopForm">
+        <input id="workshopId" type="hidden">
+        <label>
+          Nome da oficina
+          <input id="workshopName" type="text" required>
+        </label>
+        <label>
+          Logo (URL)
+          <input id="workshopLogo" type="url" placeholder="https://...">
+        </label>
+        <label>
+          Foto da logo
+          <input id="workshopLogoFile" type="file" accept="image/*">
+        </label>
+        <input id="workshopLogoData" type="hidden">
+        <div class="image-preview full-row" id="workshopLogoPreview">Sem foto selecionada</div>
+        <label>
+          Cor do sistema
+          <input id="workshopColor" type="color" value="#146c43">
+        </label>
+        <label>
+          WhatsApp da oficina
+          <input id="workshopWhatsapp" type="tel" inputmode="tel" placeholder="DDD + numero">
+        </label>
+        <button class="primary-button full-row" id="workshopSubmitBtn" type="submit">Salvar oficina</button>
+        <button class="ghost-button full-row hidden" id="cancelWorkshopEditBtn" type="button">Cancelar edicao</button>
+        <button class="ghost-button full-row" id="clearWorkshopFormBtn" type="button">Limpar formulario</button>
+      </form>
+
+      <div class="list" id="workshopsList"></div>
+    </section>
+
+    <section class="tab-panel" id="masterUsers">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">Acessos</p>
+          <h2>Usuarios</h2>
+        </div>
+      </div>
+
+      <form class="form-grid" id="userForm">
+        <input id="userId" type="hidden">
+        <label>
+          Email
+          <input id="userEmail" type="email" required>
+        </label>
+        <label>
+          Senha
+          <input id="userPassword" type="text" required>
+        </label>
+        <label>
+          Tipo
+          <select id="userType" required>
+            <option value="cliente">Cliente / Oficina</option>
+            <option value="master">Master</option>
+          </select>
+        </label>
+        <label>
+          Oficina
+          <select id="userWorkshop"></select>
+        </label>
+        <label>
+          Data e hora de inicio do plano
+          <input id="userPlanStart" type="datetime-local">
+        </label>
+        <label>
+          Data e hora de vencimento do plano
+          <input id="userPlanDue" type="datetime-local">
+        </label>
+        <label class="full-row">
+          Status do plano
+          <select id="userPlanStatus" required>
+            <option value="ativo">Ativo</option>
+            <option value="vencido">Vencido</option>
+            <option value="pausado">Pausado</option>
+          </select>
+        </label>
+        <button class="primary-button full-row" id="userSubmitBtn" type="submit">Criar usuario</button>
+        <button class="ghost-button full-row hidden" id="cancelUserEditBtn" type="button">Cancelar edicao</button>
+      </form>
+
+      <div class="list" id="usersList"></div>
+    </section>
+
+    <section class="tab-panel active" id="workshopDashboard">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">Hoje na oficina</p>
+          <h2>Dashboard</h2>
+        </div>
+      </div>
+      <div class="plan-warning-banner hidden" id="planWarningBanner">
+        <div>
+          <strong>⚠️ Seu plano vence em breve.</strong>
+          <p id="planWarningText"></p>
+        </div>
+        <a class="primary-button compact-button" id="planWarningSupportBtn" href="#" target="_blank" rel="noopener">Falar com suporte</a>
+      </div>
+      <div class="stats-grid workshop-stats" id="workshopStats"></div>
+    </section>
+
+    <section class="tab-panel" id="clients">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">Atendimento</p>
+          <h2>Clientes</h2>
+        </div>
+      </div>
+
+      <form class="form-grid" id="clientForm">
+        <input id="clientId" type="hidden">
+        <label>
+          Nome
+          <input id="clientName" type="text" required>
+        </label>
+        <label>
+          Telefone
+          <input id="clientPhone" type="tel" inputmode="tel" required>
+        </label>
+        <label>
+          Carro
+          <input id="clientCar" type="text" required>
+        </label>
+        <label>
+          Placa
+          <input id="clientPlate" type="text" required>
+        </label>
+        <button class="primary-button full-row" type="submit">Salvar cliente</button>
+        <button class="ghost-button full-row hidden" id="cancelClientEditBtn" type="button">Cancelar edicao</button>
+      </form>
+
+      <div class="toolbar">
+        <input id="clientSearch" type="search" placeholder="Buscar por nome, telefone ou placa">
+      </div>
+      <div class="list card-grid" id="clientsList"></div>
+    </section>
+
+    <section class="tab-panel" id="orders">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">Servicos</p>
+          <h2>Ordens de Servico</h2>
+        </div>
+      </div>
+
+      <form class="form-grid" id="orderForm">
+        <input id="orderId" type="hidden">
+        <label class="full-row">
+          Cliente
+          <select id="orderClient" required></select>
+        </label>
+        <div class="client-summary full-row hidden" id="selectedClientSummary"></div>
+        <label class="full-row">
+          Problema
+          <textarea id="orderProblem" rows="3" required></textarea>
+        </label>
+        <label class="full-row">
+          Servico realizado
+          <textarea id="orderService" rows="3" required></textarea>
+        </label>
+        <label>
+          Valor
+          <input id="orderValue" type="number" min="0" step="0.01" inputmode="decimal" required>
+        </label>
+        <label>
+          Status
+          <select id="orderStatus" required>
+            <option value="em andamento">Em andamento</option>
+            <option value="aguardando peca">Aguardando peca</option>
+            <option value="finalizado">Finalizado</option>
+          </select>
+        </label>
+        <label>
+          Pagamento
+          <select id="orderPayment" required>
+            <option value="fiado">Fiado</option>
+            <option value="parcial">Parcial</option>
+            <option value="pago">Pago</option>
+          </select>
+        </label>
+        <button class="primary-button full-row" type="submit">Salvar ordem</button>
+        <button class="ghost-button full-row hidden" id="cancelOrderEditBtn" type="button">Cancelar edicao</button>
+      </form>
+
+      <div class="toolbar">
+        <select id="statusFilter">
+          <option value="ativas">Todas</option>
+          <option value="em andamento">Em andamento</option>
+          <option value="finalizadas">Finalizadas</option>
+          <option value="arquivadas">Arquivadas</option>
+        </select>
+      </div>
+      <div class="list card-grid" id="ordersList"></div>
+    </section>
+
+    <section class="tab-panel" id="settings">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">Oficina</p>
+          <h2>Configuracoes</h2>
+        </div>
+      </div>
+
+      <form class="form-grid" id="settingsForm">
+        <label>
+          Nome da oficina
+          <input id="settingsName" type="text" required>
+        </label>
+        <label>
+          Cor do sistema
+          <input id="settingsColor" type="color" required>
+        </label>
+        <label>
+          WhatsApp
+          <input id="settingsWhatsapp" type="tel" inputmode="tel">
+        </label>
+        <label>
+          Logo (URL)
+          <input id="settingsLogo" type="url">
+        </label>
+        <label>
+          Foto da logo
+          <input id="settingsLogoFile" type="file" accept="image/*">
+        </label>
+        <input id="settingsLogoData" type="hidden">
+        <div class="image-preview full-row" id="settingsLogoPreview">Sem foto selecionada</div>
+        <button class="primary-button full-row" type="submit">Salvar configuracoes</button>
+      </form>
+    </section>
+  </main>
+
+  <a class="support-whatsapp" id="supportWhatsapp" href="#" target="_blank" rel="noopener" aria-label="Suporte no WhatsApp">
+    <span>W</span>
+  </a>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
